@@ -5,9 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.ritesh.weathersnap.navigation.AppNavGraph
@@ -21,14 +18,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WeatherSnapTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
-                    Surface(modifier = Modifier.fillMaxSize()) {
-                        AppNavGraph(
-                            navController = rememberNavController(),
-                            modifier = Modifier.padding(padding)
-                        )
-                    }
-                }
+                AppNavGraph(
+                    navController = rememberNavController(),
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }

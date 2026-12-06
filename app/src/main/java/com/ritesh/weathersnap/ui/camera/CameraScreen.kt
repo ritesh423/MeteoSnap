@@ -2,7 +2,6 @@ package com.ritesh.weathersnap.ui.camera
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -14,19 +13,31 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,19 +46,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.ritesh.weathersnap.ui.common.BackPill
-import com.ritesh.weathersnap.ui.theme.Lime
-import com.ritesh.weathersnap.ui.theme.OnSurfaceMuted
-import com.ritesh.weathersnap.ui.theme.SurfaceCard
-import com.ritesh.weathersnap.ui.theme.SurfaceDark
-import com.ritesh.weathersnap.ui.weather.components.HeaderCard
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.ritesh.weathersnap.ui.theme.FrostWhite
+import com.ritesh.weathersnap.ui.theme.MistWhite
+import com.ritesh.weathersnap.ui.theme.NightInk
+import com.ritesh.weathersnap.ui.theme.OnPhoto
+import com.ritesh.weathersnap.ui.theme.OnPhotoMuted
+import com.ritesh.weathersnap.ui.theme.StormSurface
+import com.ritesh.weathersnap.ui.theme.SunAmber
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
@@ -63,119 +80,157 @@ fun CameraScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-
     var hasPermission by remember {
         mutableStateOf(
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.CAMERA
-            ) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
         )
     }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = { granted -> hasPermission = granted }
+        onResult = { hasPermission = it }
     )
 
     LaunchedEffect(Unit) {
         if (!hasPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SurfaceDark)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        HeaderCard(
-            title = "Custom Camera",
-            subtitle = "Preview, capture, return",
-            trailing = { BackPill(label = "Close", onClick = onClose) }
-        )
-
+    Box(modifier = modifier.fillMaxSize().background(NightInk)) {
         if (hasPermission) {
-            CameraContent(onImageCaptured = onImageCaptured)
+            CameraPreview(onImageCaptured = onImageCaptured)
         } else {
-            PermissionDeniedContent(onRequest = {
-                permissionLauncher.launch(Manifest.permission.CAMERA)
-            })
+            PermissionRecovery(onRequest = { permissionLauncher.launch(Manifest.permission.CAMERA) })
         }
+        CameraTopBar(onClose = onClose)
     }
 }
 
 @Composable
-private fun CameraContent(onImageCaptured: (String) -> Unit) {
+private fun CameraTopBar(onClose: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.58f),
+                    1f to Color.Transparent
+                )
+            )
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(color = Color.Black.copy(alpha = 0.32f), shape = RoundedCornerShape(16.dp)) {
+            IconButton(onClick = onClose) {
+                Icon(Icons.Outlined.Close, contentDescription = "Close camera", tint = OnPhoto)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = "WEATHER CAMERA",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = OnPhotoMuted
+        )
+    }
+}
+
+@Composable
+private fun CameraPreview(onImageCaptured: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-
     val imageCapture = remember { ImageCapture.Builder().build() }
     val executor: ExecutorService = remember { Executors.newSingleThreadExecutor() }
-
     var isCapturing by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(480.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(Color.Black)
-    ) {
+    DisposableEffect(executor) {
+        onDispose { executor.shutdown() }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
-                val previewView = PreviewView(ctx).apply {
+                PreviewView(ctx).apply {
                     scaleType = PreviewView.ScaleType.FILL_CENTER
-                }
-                val providerFuture = ProcessCameraProvider.getInstance(ctx)
-                providerFuture.addListener({
-                    val cameraProvider = providerFuture.get()
-                    val preview = Preview.Builder().build().also {
-                        it.surfaceProvider = previewView.surfaceProvider
-                    }
-                    cameraProvider.unbindAll()
-                    runCatching {
-                        cameraProvider.bindToLifecycle(
-                            lifecycleOwner,
-                            CameraSelector.DEFAULT_BACK_CAMERA,
-                            preview,
-                            imageCapture
-                        )
-                    }.onFailure { Log.e("CameraScreen", "Bind failed", it) }
-                }, ContextCompat.getMainExecutor(ctx))
-                previewView
-            }
-        )
-    }
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        CaptureButton(
-            enabled = !isCapturing,
-            onClick = {
-                isCapturing = true
-                scope.launch {
-                    runCatching {
-                        captureToCache(
-                            context = context,
-                            imageCapture = imageCapture,
-                            executor = executor
-                        )
-                    }.onSuccess { path ->
-                        onImageCaptured(path)
-                    }.onFailure {
-                        Log.e("CameraScreen", "Capture failed", it)
-                    }
-                    isCapturing = false
+                    val providerFuture = ProcessCameraProvider.getInstance(ctx)
+                    providerFuture.addListener({
+                        runCatching {
+                            val provider = providerFuture.get()
+                            val preview = Preview.Builder().build().also {
+                                it.surfaceProvider = surfaceProvider
+                            }
+                            provider.unbindAll()
+                            provider.bindToLifecycle(
+                                lifecycleOwner,
+                                CameraSelector.DEFAULT_BACK_CAMERA,
+                                preview,
+                                imageCapture
+                            )
+                        }.onFailure {
+                            errorMessage = "Camera preview could not start."
+                        }
+                    }, ContextCompat.getMainExecutor(ctx))
                 }
             }
         )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.76f)
+                    )
+                )
+                .navigationBarsPadding()
+                .padding(top = 64.dp, bottom = 22.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CaptureButton(
+                    enabled = !isCapturing,
+                    onClick = {
+                        isCapturing = true
+                        errorMessage = null
+                        scope.launch {
+                            runCatching {
+                                captureToCache(context, imageCapture, executor)
+                            }.onSuccess(onImageCaptured)
+                                .onFailure { errorMessage = "Photo capture failed. Please try again." }
+                            isCapturing = false
+                        }
+                    }
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = if (isCapturing) "Saving photo…" else "Tap to capture",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = OnPhoto
+                )
+            }
+        }
+
+        errorMessage?.let { message ->
+            Surface(
+                color = StormSurface.copy(alpha = 0.94f),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(24.dp)
+            ) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = FrostWhite,
+                    modifier = Modifier.padding(18.dp)
+                )
+            }
+        }
     }
 }
 
@@ -183,39 +238,51 @@ private fun CameraContent(onImageCaptured: (String) -> Unit) {
 private fun CaptureButton(enabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(76.dp)
-            .clip(CircleShape)
-            .background(SurfaceCard)
-            .border(width = 3.dp, color = Lime, shape = CircleShape)
-            .clickable(enabled = enabled, onClick = onClick),
+            .size(84.dp)
+            .semantics {
+                contentDescription = "Capture weather photo"
+                role = Role.Button
+            }
+            .border(3.dp, OnPhoto, CircleShape)
+            .padding(7.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(Lime)
+                .fillMaxSize()
+                .background(if (enabled) SunAmber else MistWhite.copy(alpha = 0.42f), CircleShape)
         )
+        if (!enabled) CircularProgressIndicator(color = NightInk, modifier = Modifier.size(28.dp))
     }
 }
 
 @Composable
-private fun PermissionDeniedContent(onRequest: () -> Unit) {
-    Box(
+private fun PermissionRecovery(onRequest: () -> Unit) {
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(240.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(SurfaceCard)
-            .clickable(onClick = onRequest)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
+            .fillMaxSize()
+            .padding(horizontal = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(Modifier.weight(1f))
+        Text("Camera access needed", style = MaterialTheme.typography.headlineLarge, color = FrostWhite)
+        Spacer(Modifier.height(10.dp))
         Text(
-            text = "Camera permission required.\nTap to grant.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = OnSurfaceMuted
+            text = "WeatherSnap uses the camera only to attach your own photo to this report.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MistWhite.copy(alpha = 0.76f)
         )
+        Spacer(Modifier.height(22.dp))
+        Button(
+            onClick = onRequest,
+            colors = ButtonDefaults.buttonColors(containerColor = SunAmber, contentColor = NightInk),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp)
+        ) {
+            Text("Allow camera", fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.weight(1f))
     }
 }
 
@@ -223,7 +290,7 @@ private suspend fun captureToCache(
     context: android.content.Context,
     imageCapture: ImageCapture,
     executor: ExecutorService
-): String = suspendCancellableCoroutine { cont ->
+): String = suspendCancellableCoroutine { continuation ->
     val file = File(context.cacheDir, "temp_${System.currentTimeMillis()}.jpg")
     val outputOptions = ImageCapture.OutputFileOptions.Builder(file).build()
     imageCapture.takePicture(
@@ -231,11 +298,11 @@ private suspend fun captureToCache(
         executor,
         object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                cont.resume(file.absolutePath)
+                if (continuation.isActive) continuation.resume(file.absolutePath)
             }
 
             override fun onError(exception: ImageCaptureException) {
-                cont.resumeWithException(exception)
+                if (continuation.isActive) continuation.resumeWithException(exception)
             }
         }
     )

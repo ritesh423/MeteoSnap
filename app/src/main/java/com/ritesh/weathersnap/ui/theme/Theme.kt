@@ -7,23 +7,27 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val WeatherSnapColors = darkColorScheme(
-    primary = Lime,
-    onPrimary = DeepGreen,
-    primaryContainer = LimeSoft,
-    onPrimaryContainer = DeepGreen,
-    secondary = MintSoft,
-    onSecondary = DeepGreen,
-    background = SurfaceDark,
-    onBackground = OnSurface,
-    surface = SurfaceDark,
-    onSurface = OnSurface,
-    surfaceVariant = SurfaceCard,
-    onSurfaceVariant = OnSurfaceMuted,
-    outline = OutlineSubtle
+    primary = SunAmber,
+    onPrimary = NightInk,
+    primaryContainer = SunAmberSoft,
+    onPrimaryContainer = NightInk,
+    secondary = SkyBlue,
+    onSecondary = NightInk,
+    tertiary = FieldGreen,
+    background = NightInk,
+    onBackground = FrostWhite,
+    surface = NightInk,
+    onSurface = FrostWhite,
+    surfaceVariant = StormSurface,
+    onSurfaceVariant = MistWhite,
+    outline = CloudOutline,
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005)
 )
 
 @Composable
@@ -36,8 +40,10 @@ fun WeatherSnapTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colors.background.toArgb()
+            window.statusBarColor = Color.Transparent.toArgb()
+            window.navigationBarColor = Color.Transparent.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = false
         }
     }
     MaterialTheme(
