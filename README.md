@@ -10,14 +10,12 @@ MeteoSnap pairs live weather details with a camera-first weather journal. Search
 
 </div>
 
-## Watch the complete flow
+</div>
+
+<h2 align="center">Watch the complete flow</h2>
 
 <div align="center">
-  <a href="docs/media/meteo-flow.mp4">
-    <img src="docs/media/meteo-home.jpeg" width="240" alt="Watch the MeteoSnap app flow">
-  </a>
-  <br>
-  <strong>▶ <a href="docs/media/meteo-flow.mp4">Watch the 36-second MeteoSnap screen recording</a></strong>
+  <video src="https://github.com/user-attachments/assets/b431b643-af1c-4116-b9d9-22684b88a9df" width="300" controls></video>
 </div>
 
 The walkthrough covers city search, live weather, condition-matched scenery, camera capture, image compression, notes, and the saved weather journal.
