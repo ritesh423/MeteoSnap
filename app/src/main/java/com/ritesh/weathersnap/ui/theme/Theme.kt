@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val WeatherSnapColors = darkColorScheme(
+private val MeteoSnapColors = darkColorScheme(
     primary = SunAmber,
     onPrimary = NightInk,
     primaryContainer = SunAmberSoft,
@@ -31,11 +31,11 @@ private val WeatherSnapColors = darkColorScheme(
 )
 
 @Composable
-fun WeatherSnapTheme(
+fun MeteoSnapTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colors = WeatherSnapColors
+    val colors = MeteoSnapColors
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {

@@ -1,69 +1,86 @@
-## WeatherSnap
+<div align="center">
 
-An Android app that fetches live weather for a city, captures a photo with a custom CameraX camera, compresses it, and saves the report locally with notes. Built as a complete reference implementation of a modern, single-activity, Compose-first Android architecture.
+# MeteoSnap
 
-### Screens
+### Know the weather. Capture the view.
 
-| Home | Search | Weather |
+MeteoSnap pairs live weather details with a camera-first weather journal. Search for a city, understand its current conditions, photograph what the weather actually looks like, add a note, and keep the complete moment on your device.
+
+**Android 7.0+ · Kotlin · Jetpack Compose · Material 3**
+
+</div>
+
+## Watch the complete flow
+
+[![Watch the MeteoSnap app flow](docs/media/meteo-home.jpeg)](docs/media/meteo-flow.mp4)
+
+▶ **[Watch the 36-second MeteoSnap screen recording](docs/media/meteo-flow.mp4)**
+
+The walkthrough covers city search, live weather, condition-matched scenery, camera capture, image compression, notes, and the saved weather journal.
+
+## The experience
+
+| Home | City suggestions | Current weather |
 |:---:|:---:|:---:|
-| ![Home](docs/home.png) | ![Search](docs/search.png) | ![Weather](docs/weather.png) |
+| <img src="docs/media/meteo-home.jpeg" width="230" alt="MeteoSnap home screen"> | <img src="docs/media/meteo-search-suggestions.jpeg" width="230" alt="City search suggestions"> | <img src="docs/media/meteo-weather-detail.jpeg" width="230" alt="Current weather details for Shimla"> |
 
-| Create Report | Saved Reports |
-|:---:|:---:|
-| ![Create Report](docs/create_report.png) | ![Saved Reports](docs/saved_reports.png) |
+| Create a report | Add your photo and note | Saved weather journal |
+|:---:|:---:|:---:|
+| <img src="docs/media/meteo-create-report.jpeg" width="230" alt="Create weather report screen"> | <img src="docs/media/meteo-created-report.jpeg" width="230" alt="Captured weather photo with notes"> | <img src="docs/media/meteo-saved-reports.jpeg" width="230" alt="Saved weather reports"> |
 
-### Features
+## What MeteoSnap does
 
-- **City autocomplete** — debounced search (300 ms) over Open-Meteo geocoding with an in-memory LRU cache.
-- **Live weather** — temperature, condition, humidity, wind, pressure from Open-Meteo (no API key).
-- **Custom camera** — full-screen CameraX preview + capture (no system intent), EXIF-correct rotation.
-- **Image compression** — JPEG re-encoded at quality 80 with `inSampleSize` downsampling to ≤ 1080 px; "Original X KB → Compressed Y KB" displayed.
-- **Persistent reports** — Room database, reactive list via `Flow`, image stored in `filesDir/reports/`.
-- **Survives rotation and process death** — draft row is persisted to Room on first capture; `SavedStateHandle` holds the weather snapshot, draft id, and notes; Save is an idempotent `UPDATE` (no duplicate reports).
+1. **Find the current weather** — search any city with debounced autocomplete powered by Open-Meteo.
+2. **See the conditions at a glance** — temperature, condition, humidity, wind, and pressure appear over scenery selected for rain, clouds, snow, heat, or mild weather.
+3. **Capture the real scene** — use the full-screen CameraX camera without leaving the app.
+4. **Add context** — MeteoSnap corrects photo orientation, compresses the image, shows the size reduction, and lets you attach a note.
+5. **Keep a local weather journal** — saved reports combine the photograph, weather snapshot, note, time, and metrics in one photo-led timeline.
 
-### Tech stack
+## Highlights
 
-Kotlin · Jetpack Compose · Material 3 · MVVM · ViewModel · StateFlow · Coroutines · Hilt · Navigation Compose · Retrofit + Gson · OkHttp logging · Room · CameraX · Coil.
+- **Current conditions, not a forecast** — MeteoSnap focuses on what the weather is like right now.
+- **Condition-responsive design** — five bundled landscape scenes make the weather itself the visual interface.
+- **Camera evidence** — each report connects weather data to a photograph taken in that moment.
+- **Efficient images** — captures are rotated from EXIF data and compressed to a maximum dimension of 1080 px.
+- **Reliable drafts** — the report draft is stored as soon as the image is ready and survives rotation or process recreation.
+- **Private by default** — reports and images remain on the device; weather lookup is the only network operation.
+- **No API key required** — city search and current conditions use the free Open-Meteo APIs.
 
-### Architecture
+## Built with
 
-```
+Kotlin · Jetpack Compose · Material 3 · MVVM · ViewModel · StateFlow · Coroutines · Hilt · Navigation Compose · Retrofit · Gson · OkHttp · Room · CameraX · Coil
+
+## Architecture
+
+```text
 app/
-  data/
-    image/        ImageCompressor (BitmapFactory + EXIF + JPEG)
-    local/        Room entity, DAO, database, mappers
-    remote/       Retrofit API, DTOs, mappers, WMO code mapping
-    repository/   WeatherRepository, ReportRepository
-  domain/model/   City, Weather, Report (pure Kotlin)
-  di/             Hilt modules (Network, Database)
-  navigation/     Routes, NavHost
-  ui/
-    weather/      search + current weather
-    camera/       CameraX preview + capture
-    report/       create/edit + draft persistence
-    savedreports/ list of saved reports
-    theme/        Material 3 dark theme
+├── data/
+│   ├── image/          Camera image compression and EXIF rotation
+│   ├── local/          Room database, DAO, entities, and mappers
+│   ├── remote/         Open-Meteo APIs, DTOs, and WMO mapping
+│   └── repository/     Weather and report repositories
+├── domain/model/       City, Weather, and Report models
+├── di/                 Hilt network and database modules
+├── navigation/         Compose navigation graph and routes
+└── ui/
+    ├── weather/        City search and current conditions
+    ├── camera/         Full-screen CameraX capture
+    ├── report/         Photo, compression, notes, and draft state
+    ├── savedreports/   Local weather journal
+    └── theme/          MeteoSnap colors and typography
 ```
 
-Single source of truth per screen: `ViewModel` exposes a `StateFlow<UiState>`, the composable collects it with `collectAsStateWithLifecycle`. Repositories return `Result<T>` for railway error handling.
+Each screen exposes a `StateFlow<UiState>` from its ViewModel and collects it with `collectAsStateWithLifecycle`. Repositories keep network, persistence, and UI concerns separate.
 
-### Notable design decisions
+## Run the app
 
-- **Two-flow search input** — display text and API trigger are separate flows, so picking a suggestion doesn't re-run the search.
-- **Draft-backed Create Report** — captured + compressed image is persisted as a `STATUS_DRAFT` row immediately. Save flips it to `STATUS_SAVED` via `UPDATE`. Process death between capture and save resumes the same row; double-save is a no-op.
-- **Weather snapshot in nav args** — the Weather object is JSON-encoded into the route, lands in `SavedStateHandle`, and survives process death.
-- **EXIF rotation in compressor** — `BitmapFactory` drops EXIF; we read `TAG_ORIENTATION` and apply a `Matrix.postRotate` before re-encoding so portrait captures stay portrait.
+1. Open the project in Android Studio Ladybug or newer.
+2. Let Gradle sync and select a device running Android 7.0 (API 24) or later.
+3. Run the `app` configuration.
+4. Grant camera permission when creating your first report.
 
-### Setup
+No API key or additional configuration is required.
 
-1. Open in Android Studio (Ladybug or newer) and let Gradle sync.
-2. Run on a device or emulator with Android 7.0 (API 24)+.
-3. Grant the camera permission on first capture.
+## Weather data
 
-No API key required.
-
-### API
-
-Open-Meteo:
-- Geocoding: `https://geocoding-api.open-meteo.com/v1/search`
-- Forecast: `https://api.open-meteo.com/v1/forecast`
+MeteoSnap uses [Open-Meteo](https://open-meteo.com/) for city geocoding and current weather conditions.

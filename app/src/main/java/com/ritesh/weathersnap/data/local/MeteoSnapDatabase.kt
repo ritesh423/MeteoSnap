@@ -8,6 +8,6 @@ import androidx.room.RoomDatabase
     version = 1,
     exportSchema = false
 )
-abstract class WeatherSnapDatabase : RoomDatabase() {
+abstract class MeteoSnapDatabase : RoomDatabase() {
     abstract fun reportDao(): ReportDao
 }

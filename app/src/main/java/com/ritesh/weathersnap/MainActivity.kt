@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.ritesh.weathersnap.navigation.AppNavGraph
-import com.ritesh.weathersnap.ui.theme.WeatherSnapTheme
+import com.ritesh.weathersnap.ui.theme.MeteoSnapTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            WeatherSnapTheme {
+            MeteoSnapTheme {
                 AppNavGraph(
                     navController = rememberNavController(),
                     modifier = Modifier.fillMaxSize()

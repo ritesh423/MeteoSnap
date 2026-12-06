@@ -122,7 +122,7 @@ private fun AppHeader(onReportsClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "WEATHERSNAP",
+                text = "METEOSNAP",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = OnPhoto

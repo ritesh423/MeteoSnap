@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
-        android:name=".WeatherSnapApp"
+        android:name=".MeteoSnapApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -15,11 +15,11 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.WeatherSnap">
+        android:theme="@style/Theme.MeteoSnap">
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.WeatherSnap">
+            android:theme="@style/Theme.MeteoSnap">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

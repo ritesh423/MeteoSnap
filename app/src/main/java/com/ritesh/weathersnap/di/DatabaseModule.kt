@@ -3,7 +3,7 @@ package com.ritesh.weathersnap.di
 import android.content.Context
 import androidx.room.Room
 import com.ritesh.weathersnap.data.local.ReportDao
-import com.ritesh.weathersnap.data.local.WeatherSnapDatabase
+import com.ritesh.weathersnap.data.local.MeteoSnapDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,13 +17,13 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): WeatherSnapDatabase =
+    fun provideDatabase(@ApplicationContext context: Context): MeteoSnapDatabase =
         Room.databaseBuilder(
             context,
-            WeatherSnapDatabase::class.java,
+            MeteoSnapDatabase::class.java,
             "weather_snap.db"
         ).build()
 
     @Provides
-    fun provideReportDao(database: WeatherSnapDatabase): ReportDao = database.reportDao()
+    fun provideReportDao(database: MeteoSnapDatabase): ReportDao = database.reportDao()
 }

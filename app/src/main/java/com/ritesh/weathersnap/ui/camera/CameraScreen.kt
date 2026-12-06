@@ -269,7 +269,7 @@ private fun PermissionRecovery(onRequest: () -> Unit) {
         Text("Camera access needed", style = MaterialTheme.typography.headlineLarge, color = FrostWhite)
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "WeatherSnap uses the camera only to attach your own photo to this report.",
+            text = "MeteoSnap uses the camera only to attach your own photo to this report.",
             style = MaterialTheme.typography.bodyLarge,
             color = MistWhite.copy(alpha = 0.76f)
         )
